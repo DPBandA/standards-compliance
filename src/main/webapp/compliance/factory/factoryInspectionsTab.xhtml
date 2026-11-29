@@ -32,7 +32,7 @@ Email: info@dpbennett.com.jm
             <p:commandButton 
                 value="New"
                 icon="pi pi-plus" 
-                actionListener="#{complianceManager.createNewFactoryInspection}"                                            
+                actionListener="#{complianceManager.createNewFactoryInspection('factoryInspectionDialog')}"                                            
                 process="@this"
                 title="Add a new factory inspection" >
 
@@ -120,7 +120,7 @@ Email: info@dpbennett.com.jm
 
         <p:column>
             <p:commandButton icon="pi pi-pencil"
-                             actionListener="#{complianceManager.editCurrentFactoryInspection}"
+                             actionListener="#{complianceManager.editCurrentFactoryInspection('factoryInspectionDialog')}"
                              process="@this"
                              title="View or edit this factory inspection's detail">
 
