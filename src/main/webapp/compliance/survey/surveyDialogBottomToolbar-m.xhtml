@@ -29,14 +29,14 @@ Email: info@dpbennett.com.jm
 
     <p:toolbar style="margin-top: 1px;">
         <p:toolbarGroup align="left">
-            <p:commandButton value="Ok"
-                             actionListener="#{complianceManager.okSurveyEstablishmentsDialog}" 
-                             icon="pi pi-check"
-                             update="survey_establishments_growl"
+            <p:commandButton value="Save"
+                             actionListener="#{complianceManager.saveComplianceSurvey}"     
+                             update="ComplianceSurveyDialogForm"
+                             icon="pi pi-save"
                              process="@form"/>
             <p:spacer height="0" width="4"/>
             <p:commandButton value="Close" 
-                             actionListener="#{complianceManager.cancelSurveyEstablishmentsDialog}" 
+                             actionListener="#{complianceManager.closeDialog}" 
                              icon="pi pi-times"
                              process="@this"/>
         </p:toolbarGroup>
@@ -44,7 +44,6 @@ Email: info@dpbennett.com.jm
         <p:toolbarGroup align="right" >  
             <h:outputText value="* Field required." style="font-weight: bold;" />            
         </p:toolbarGroup>
-
     </p:toolbar>
 
 </html>

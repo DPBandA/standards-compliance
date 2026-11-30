@@ -1,0 +1,371 @@
+<!--
+Standards Compliance (SC) 
+Copyright (C) 2026  D P Bennett & Associates Limited
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Email: info@dpbennett.com.jm
+-->
+<ui:composition
+    template="/jmts-ui/templates/jmts-dialog.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"   
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+    xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <ui:define name="head">
+        <title>Petrol Pump</title>
+    </ui:define>
+
+    <ui:define name="content">
+
+       <ui:insert >   
+            <ui:include src="../common/commonDialogs.xhtml"/>
+            <ui:include src="petrolPumpCommonDialogs.xhtml"/>
+        </ui:insert>
+
+        <h:form id="petrolPumpDialogForm">   
+
+            <p:growl id="petrolPumpGrowl" life="5000" showDetail="true"/>
+
+            <p:toolbar style="margin-bottom: 1px;">
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Ok"
+                                     actionListener="#{legalMetrologyManager.okPetrolPump}"                            
+                                     update="petrolPumpGrowl"
+                                     icon="pi pi-check"
+                                     process="@form"/>
+                    <p:spacer height="0" width="5"/>
+                    <p:commandButton value="Cancel"
+                                     actionListener="#{legalMetrologyManager.cancelPetrolPumpEdit}"
+                                     update=""
+                                     icon="pi pi-close"
+                                     process="@this"/>
+                </p:toolbarGroup>
+
+                <p:toolbarGroup align="right" >  
+                    <h:outputText value="* Field required." style="font-weight: bold;" />            
+                </p:toolbarGroup>
+            </p:toolbar>
+            <h:panelGrid columns="2" 
+                         cellspacing="5"
+                         id="petrolPumpDialogFormContent">
+                <p:outputLabel value="ID/Number" 
+                               style="font-weight: bold;"
+                               for="petrolPumpNumber" />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPump.number}"
+                             id="petrolPumpNumber"
+                             required="true"                             
+                             requiredMessage="Please enter a valid ID/Number" >
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPump}" />  
+
+                </p:inputText>
+
+                <p:outputLabel for="manufacturer" 
+                               style="font-weight: bold;"
+                               value="Manufacturer" />   
+                <h:panelGroup>
+                    <p:autoComplete id="manufacturer"     
+                                    escape="false"
+                                    var="manufacturer"
+                                    itemLabel="#{manufacturer.truncatedName}"
+                                    itemValue="#{manufacturer}"           
+                                    dropdown="false"
+                                    scrollHeight="200" 
+                                    value="#{legalMetrologyManager.currentPetrolPump.manufacturer}"                                
+                                    forceSelection="true"
+                                    required="true"
+                                    requiredMessage="Please enter a valid manufacturer"
+                                    completeMethod="#{humanResourceManager.completeActiveManufacturer}" >
+
+                        <f:converter converterId="manufacturerConverter"/>
+
+                        <f:attribute name="em" value="#{humanResourceManager.entityManager1}"/>
+
+                        <p:ajax event="itemSelect"
+                                update="actionsMenuButton"
+                                listener="#{legalMetrologyManager.updatePetrolPump}" />   
+
+                    </p:autoComplete>
+
+                    <p:menuButton id="actionsMenuButton"
+                                  icon="pi pi-pencil" 
+                                  title="Add or edit manufacturer" >  
+
+                        <p:menuitem value="Edit manufacturer"
+                                    icon="pi pi-pencil" 
+                                    disabled="${!legalMetrologyManager.isPetrolPumpManufacturerNameValid}"                              
+                                    actionListener="#{legalMetrologyManager.editPetrolPumpManufacturer}"
+                                    process="@this,manufacturer"                             
+                                    title="View or edit manufacturer">  
+
+                            <p:ajax event="dialogReturn" 
+                                    listener="#{legalMetrologyManager.petrolPumpManufacturerDialogReturn}"
+                                    update="manufacturer" />
+
+                        </p:menuitem>
+
+                        <p:menuitem 
+                            value="Add manufacturer"
+                            icon="pi pi-plus"  
+                            actionListener="#{legalMetrologyManager.createNewManufacturer}"                                            
+                            process="@this"
+                            title="Add a new manufacturer">
+
+                            <p:ajax event="dialogReturn" 
+                                    listener="#{legalMetrologyManager.petrolPumpManufacturerDialogReturn}"
+                                    update="manufacturer" />
+
+                        </p:menuitem>
+
+                    </p:menuButton>
+                </h:panelGroup>
+
+                <h:outputText value="Model" />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPump.model}"
+                             id="petrolPumpModel" >
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPump}" />  
+
+                </p:inputText>
+
+                <h:outputText value="Serial No." />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPump.serialNumber}"
+                             id="petrolPumpSerialNumber" >
+
+                    <p:ajax event="keyup"                        
+                            listener="#{legalMetrologyManager.updatePetrolPump}" />  
+
+                </p:inputText>
+
+                <h:outputText value="Comment" />
+                <p:inputTextarea id="petrolPumpComment"
+                                 value="#{legalMetrologyManager.currentPetrolPump.status}"
+                                 autoResize="false"
+                                 style="width: 250px" >
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPump}" />  
+
+                </p:inputTextarea>
+            </h:panelGrid>     
+
+            <p:separator style="height:1px; background-color:#ccc; border:none;" />
+
+            <p:toolbar style="margin-bottom: 1px;">
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="New"
+                                     actionListener="#{legalMetrologyManager.createNewPumpNozzle}"                            
+                                     title="Add petrol pump nozzle"
+                                     icon="pi pi-plus"
+                                     process="@this">
+
+                        <p:ajax event="dialogReturn" 
+                                listener="#{legalMetrologyManager.petrolPumpNozzleDialogReturn}"
+                                update="petrolPumpNozzleTable" />
+
+
+                    </p:commandButton>
+                </p:toolbarGroup>
+
+            </p:toolbar>           
+
+            <p:dataTable id="petrolPumpNozzleTable"
+                         var="nozzle"
+                         paginator="true" 
+                         rows="6"
+                         reflow="true"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}"
+                         value="#{legalMetrologyManager.currentPetrolPump.nozzles}">
+
+                <f:facet name="header">
+                    <h:outputText value="Petrol Pump Nozzles"/>
+                </f:facet>
+
+                <p:column headerText="Nozzle #/ID">
+                    <p:cellEditor>
+                        <f:facet name="output">
+                            <h:outputText value="#{nozzle.number}" />
+                        </f:facet>
+                        <f:facet name="input">
+                            <p:inputText value="#{nozzle.number}" />
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <p:column headerText="Model" >
+                    <p:cellEditor>
+                        <f:facet name="output">
+                            <h:outputText value="#{nozzle.model}" />
+                        </f:facet>
+                        <f:facet name="input">
+                            <p:inputText value="#{nozzle.model}" />
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <p:column headerText="Serial No." >
+                    <p:cellEditor>
+                        <f:facet name="output">
+                            <h:outputText value="#{nozzle.serialNumber}"/>
+                        </f:facet>
+                        <f:facet name="input">
+                            <p:inputText value="#{nozzle.serialNumber}"/>
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <p:column headerText="Seal No." >
+                    <p:cellEditor>
+                        <f:facet name="output">
+                            <h:outputText value="#{nozzle.lastSealIssued.number}"/>
+                        </f:facet>
+                        <f:facet name="input">
+                            <p:inputText value="#{nozzle.lastSealIssued.number}" />
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <p:column headerText="Sticker Log" >
+                    <p:cellEditor>
+                        <f:facet name="output">
+                            <h:outputText value="#{nozzle.lastStickerIssued.number}" />
+                        </f:facet>
+                        <f:facet name="input">
+                            <p:inputText value="#{nozzle.lastStickerIssued.number}" />
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <p:column headerText="Measure(s)(L)" >
+                    <p:cellEditor>
+                        <f:facet name="output">
+                            <h:outputText value="#{nozzle.testMeasures}"/>
+                        </f:facet>
+                        <f:facet name="input">
+                            <h:selectOneMenu  value="#{nozzle.testMeasures}">
+                                <f:selectItems  value="#{App.testMeasures}" />
+                            </h:selectOneMenu>
+                        </f:facet>
+                    </p:cellEditor>
+                </p:column>
+                <ui:remove>
+                    <p:column>
+                        <p:commandButton actionListener="#{legalMetrologyManager.editPetrolPumpNozzle}"
+                                         title="View/Edit"
+                                         process="@this"
+                                         icon="pi pi-pencil">
+
+                            <f:setPropertyActionListener value="#{nozzle}"
+                                                         target="#{legalMetrologyManager.currentPetrolPumpNozzle}" />
+
+                            <p:ajax event="dialogReturn" 
+                                    listener="#{legalMetrologyManager.petrolPumpNozzleDialogReturn}"
+                                    update="petrolPumpNozzleTable" />
+
+                        </p:commandButton>
+                    </p:column>
+                    <p:column>
+                        <p:commandButton 
+                            title="Delete"
+                            process="@this"
+                            icon="pi pi-trash">
+
+                            <f:setPropertyActionListener value="#{nozzle}"
+                                                         target="#{legalMetrologyManager.currentPetrolPumpNozzle}" />
+
+                        </p:commandButton>
+                    </p:column>
+                </ui:remove>
+                <p:column>
+                    <p:menuButton id="toolsButton" 
+                                  icon="pi pi-pencil" 
+                                  title="Edit, view or delete petrol pump nozzle" >
+
+                        <p:menuitem  
+                            value="View/Edit"
+                            actionListener="#{legalMetrologyManager.editPetrolPumpNozzle}"
+                            process="@this"
+                            icon="pi pi-pencil" >
+
+                            <f:setPropertyActionListener value="#{nozzle}"
+                                                         target="#{legalMetrologyManager.currentPetrolPumpNozzle}" />
+
+                            <p:ajax event="dialogReturn" 
+                                    listener="#{legalMetrologyManager.petrolPumpNozzleDialogReturn}"
+                                    update="petrolPumpNozzleTable" />
+
+                        </p:menuitem>
+
+                        <p:menuitem 
+                            value="Delete"
+                            onclick="PF('petrolPumpNozzleDeleteConfirm').show();"
+                            process="@this"
+                            icon="pi pi-trash">
+
+                            <f:setPropertyActionListener value="#{nozzle}"
+                                                         target="#{legalMetrologyManager.currentPetrolPumpNozzle}" />
+
+                        </p:menuitem>                   
+
+                    </p:menuButton>   
+                </p:column>
+
+            </p:dataTable>
+
+            <p:toolbar style="margin-top: 1px;">
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="New"
+                                     actionListener="#{legalMetrologyManager.createNewPumpNozzle}"                            
+                                     title="Add petrol pump nozzle"
+                                     icon="pi pi-plus"
+                                     process="@this">
+
+                        <p:ajax event="dialogReturn" 
+                                listener="#{legalMetrologyManager.petrolPumpNozzleDialogReturn}"
+                                update="petrolPumpNozzleTable" />
+
+
+                    </p:commandButton>
+                </p:toolbarGroup>
+            </p:toolbar> 
+
+            <p:separator style="height:1px; background-color:#ccc; border:none;" />
+
+            <p:toolbar style="margin-top: 1px;">
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Ok"
+                                     actionListener="#{legalMetrologyManager.okPetrolPump}"                            
+                                     update="petrolPumpGrowl"
+                                     icon="pi pi-check"
+                                     process="@form"/>
+                    <p:spacer height="0" width="5"/>
+                    <p:commandButton value="Cancel"
+                                     actionListener="#{legalMetrologyManager.cancelPetrolPumpEdit}"
+                                     update=""
+                                     icon="pi pi-close"
+                                     process="@this"/>
+                </p:toolbarGroup>
+
+                <p:toolbarGroup align="right" >  
+                    <h:outputText value="* Field required." style="font-weight: bold;" />            
+                </p:toolbarGroup>
+            </p:toolbar>
+
+        </h:form>  
+
+    </ui:define>
+
+</ui:composition>

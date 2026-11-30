@@ -1,0 +1,246 @@
+<!--
+Standards Compliance (SC) 
+Copyright (C) 2026  D P Bennett & Associates Limited
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+Email: info@dpbennett.com.jm
+-->
+<ui:composition
+    template="/jmts-ui/templates/jmts-dialog.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core"
+    xmlns:ui="http://xmlns.jcp.org/jsf/facelets"   
+    xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+    xmlns:c="http://xmlns.jcp.org/jsp/jstl/core">
+
+    <ui:define name="head">
+        <title>Petrol Pump Nozzle</title>
+    </ui:define>
+
+    <ui:define name="content">
+
+        <ui:insert >   
+            <ui:include src="../common/commonDialogs.xhtml"/>
+        </ui:insert>
+
+        <h:form id="petrolPumpNozzleDialogForm">   
+
+            <p:growl id="petrolPumpNozzleGrowl" life="5000" showDetail="true"/>
+
+            <p:toolbar style="margin-bottom: 1px;">
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Ok"
+                                     actionListener="#{legalMetrologyManager.okPetrolPumpNozzle}"                            
+                                     update="petrolPumpNozzleGrowl"
+                                     icon="pi pi-check"
+                                     process="@form"/>
+                    <p:spacer height="0" width="5"/>
+                    <p:commandButton value="Cancel"
+                                     actionListener="#{legalMetrologyManager.cancelPetrolPumpNozzleEdit}"
+                                     update=""
+                                     icon="pi pi-close"
+                                     process="@this"/>
+                </p:toolbarGroup>
+
+                <p:toolbarGroup align="right" >  
+                    <h:outputText value="* Field required." style="font-weight: bold;" />            
+                </p:toolbarGroup>
+            </p:toolbar>
+
+            <h:panelGrid columns="2" id="petrolPumpNozzleDialogFormContent">
+
+                <p:outputLabel for="petrolPumpNozzleNumber" 
+                               style="font-weight: bold;"
+                               value="ID/Number" />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPumpNozzle.number}"
+                             id="petrolPumpNozzleNumber"
+                             required="true"                             
+                             requiredMessage="Please enter a valid ID/Number" >
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />  
+
+                </p:inputText>
+
+                <p:outputLabel value="Manufacturer" 
+                               style="font-weight: bold;"
+                               for="manufacturer" />                
+                <h:panelGroup>
+                    <p:autoComplete id="manufacturer"     
+                                    escape="false"
+                                    var="manufacturer"
+                                    itemLabel="#{manufacturer.truncatedName}"
+                                    itemValue="#{manufacturer}"           
+                                    dropdown="false"
+                                    scrollHeight="200" 
+                                    value="#{legalMetrologyManager.currentPetrolPumpNozzle.manufacturer}"                                
+                                    forceSelection="true"
+                                    required="true"
+                                    requiredMessage="Please enter a valid manufacturer"
+                                    completeMethod="#{humanResourceManager.completeActiveManufacturer}" >
+
+                        <f:converter converterId="manufacturerConverter"/>
+
+                        <f:attribute name="em" value="#{humanResourceManager.entityManager1}"/>
+
+                        <p:ajax event="itemSelect"
+                                update="actionsMenuButton"
+                                listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />   
+
+                    </p:autoComplete>
+
+                    <p:menuButton id="actionsMenuButton"
+                                  icon="pi pi-pencil" 
+                                  title="Add or edit manufacturer" >  
+
+                        <p:menuitem value="Edit manufacturer"
+                                    icon="pi pi-pencil" 
+                                    disabled="${!legalMetrologyManager.isPetrolPumpNozzleManufacturerNameValid}"                              
+                                    actionListener="#{legalMetrologyManager.editPetrolPumpNozzleManufacturer}"
+                                    process="@this,manufacturer"                             
+                                    title="View or edit manufacturer">  
+
+                            <p:ajax event="dialogReturn" 
+                                    listener="#{legalMetrologyManager.petrolPumpNozzleManufacturerDialogReturn}"
+                                    update="manufacturer" />
+
+                        </p:menuitem>
+
+                        <p:menuitem 
+                            value="Add manufacturer"
+                            icon="pi pi-plus"  
+                            actionListener="#{legalMetrologyManager.createNewManufacturer}"                                            
+                            process="@this"
+                            title="Add a new manufacturer">
+
+                            <p:ajax event="dialogReturn" 
+                                    listener="#{legalMetrologyManager.petrolPumpNozzleManufacturerDialogReturn}"
+                                    update="manufacturer" />
+
+                        </p:menuitem>
+
+                    </p:menuButton>
+                </h:panelGroup>
+
+                <h:outputText value="Model" />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPumpNozzle.model}">
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" /> 
+
+                </p:inputText>
+
+                <h:outputText value="Serial No." />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPumpNozzle.serialNumber}" >
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />  
+
+                </p:inputText>
+
+                <h:outputText value="Test Measure(s)(L):" />
+                <h:selectOneMenu  value="#{legalMetrologyManager.currentPetrolPumpNozzle.testMeasures}">
+
+                    <f:selectItems  value="#{legalMetrologyManager.petrolTestMeasures}" />
+
+                    <p:ajax listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" 
+                            process="@this"/>  
+
+                </h:selectOneMenu>
+
+                <h:outputText value="Last sticker No." />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPumpNozzle.lastStickerIssued.number}">
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />  
+
+                </p:inputText>
+
+                <h:outputText value="Last Sticker Issued" />
+                <p:calendar id="stickerDateIssued"
+                            navigator="true" 
+                            autocomplete="off"
+                            pattern="MMM dd, yyyy"
+                            value="#{legalMetrologyManager.currentPetrolPumpNozzle.lastStickerIssued.dateIssued}" >
+
+                    <p:ajax event="dateSelect"                          
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />  
+
+                </p:calendar>
+
+                <h:outputText value="Last Seal No." />
+                <p:inputText value="#{legalMetrologyManager.currentPetrolPumpNozzle.lastSealIssued.number}">
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />
+
+                </p:inputText>
+
+                <h:outputText value="Last Seal Issued" />
+                <p:calendar value="#{legalMetrologyManager.currentPetrolPumpNozzle.lastSealIssued.dateIssued}" 
+                            navigator="true" 
+                            autocomplete="off"
+                            pattern="MMM dd, yyyy" >
+
+                    <p:ajax event="dateSelect"                          
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />
+
+                    <p:ajax event="keyup"
+                            listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" />  
+
+                </p:calendar>    
+
+                <h:outputText value="Working status" />
+                <h:selectOneMenu  value="#{legalMetrologyManager.currentPetrolPumpNozzle.status}">
+
+                    <f:selectItems  value="#{legalMetrologyManager.equipmentWorkingStatus}" />
+
+                    <p:ajax listener="#{legalMetrologyManager.updatePetrolPumpNozzle}" 
+                            process="@this"/>  
+
+                </h:selectOneMenu>
+
+            </h:panelGrid>
+
+            <p:toolbar style="margin-top: 1px;">
+                <p:toolbarGroup align="left">
+                    <p:commandButton value="Ok"
+                                     actionListener="#{legalMetrologyManager.okPetrolPumpNozzle}"                            
+                                     update="petrolPumpNozzleGrowl"
+                                     icon="pi pi-check"
+                                     process="@form"/>
+                    <p:spacer height="0" width="5"/>
+                    <p:commandButton value="Cancel"
+                                     actionListener="#{legalMetrologyManager.cancelPetrolPumpNozzleEdit}"
+                                     update=""
+                                     icon="pi pi-close"
+                                     process="@this"/>
+                </p:toolbarGroup>
+
+                <p:toolbarGroup align="right" >  
+                    <h:outputText value="* Field required." style="font-weight: bold;" />            
+                </p:toolbarGroup>
+            </p:toolbar>
+
+        </h:form>   
+
+    </ui:define>
+
+</ui:composition>

@@ -33,7 +33,7 @@ Email: info@dpbennett.com.jm
             <p:commandButton 
                 value="New"
                 icon="pi pi-plus" 
-                actionListener="#{complianceManager.createNewDocumentStandard}"                                            
+                actionListener="#{complianceManager.createNewDocumentStandard('documentStandardDialog')}"                                            
                 process="@this"
                 title="Add a new standard to the standard database" >
 
@@ -121,7 +121,7 @@ Email: info@dpbennett.com.jm
 
         <p:column>
             <p:commandButton icon="pi pi-pencil"
-                             actionListener="#{complianceManager.editCurrentDocumentStandard}"
+                             actionListener="#{complianceManager.editCurrentDocumentStandard('documentStandardDialog')}"
                              process="@this"
                              title="View or edit this standard's detail">
 
